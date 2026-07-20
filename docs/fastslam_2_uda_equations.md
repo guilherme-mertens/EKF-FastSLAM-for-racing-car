@@ -44,12 +44,12 @@ The $m$-th particle contains
 
 $$
 \mathcal{S}^{[m]}=
-\left(
+(
 \mathbf{s}^{[m]},
 P_s^{[m]},
 w^{[m]},
-\left\{\boldsymbol{\mu}^{[m]}_n,\Sigma^{[m]}_n\right\}_{n=1}^{N}
-\right).
+\{\boldsymbol{\mu}^{[m]}_n,\Sigma^{[m]}_n\}_{n=1}^{N}
+).
 $$
 
 Here:
@@ -80,11 +80,11 @@ A landmark slot may exist in the global arrays while still being unseen by some 
 FastSLAM uses the following factorization:
 
 $$
-p\left(\Theta,\mathbf{s}^{t}\mid \mathbf{z}^{t},\mathbf{u}^{t},\mathbf{n}^{t}\right)
+p(\Theta,\mathbf{s}^{t}\mid \mathbf{z}^{t},\mathbf{u}^{t},\mathbf{n}^{t})
 =
-p\left(\mathbf{s}^{t}\mid \mathbf{z}^{t},\mathbf{u}^{t},\mathbf{n}^{t}\right)
+p(\mathbf{s}^{t}\mid \mathbf{z}^{t},\mathbf{u}^{t},\mathbf{n}^{t})
 \prod_{n=1}^{N}
-p\left(\boldsymbol{\theta}_n\mid \mathbf{s}^{t},\mathbf{z}^{t},\mathbf{u}^{t},\mathbf{n}^{t}\right).
+p(\boldsymbol{\theta}_n\mid \mathbf{s}^{t},\mathbf{z}^{t},\mathbf{u}^{t},\mathbf{n}^{t}).
 $$
 
 The key idea is that landmark estimates become conditionally independent when the robot path is known. FastSLAM does not know the exact path, so it represents several possible paths with particles. Once a path is fixed inside one particle, that particle can estimate each landmark with its own small $2\times2$ EKF instead of maintaining one very large joint covariance matrix.
@@ -202,7 +202,7 @@ The input noise is modeled in body-frame velocity coordinates. Its covariance is
 
 $$
 V_u=
-\operatorname{diag}\left(
+\mathrm{diag}\left(
 \sigma_{v_x}^2,
 \sigma_{v_y}^2,
 \sigma_{\omega_z}^2
@@ -291,7 +291,7 @@ $$
 \hat{\mathbf{z}}=
 \begin{bmatrix}
 \rho\\
-\operatorname{atan2}(\Delta y,\Delta x)-\theta
+\mathrm{atan2}(\Delta y,\Delta x)-\theta
 \end{bmatrix}.
 $$
 
@@ -325,8 +325,8 @@ G_\theta
 \frac{\partial g}{\partial \boldsymbol{\theta}_n}
 =
 \begin{bmatrix}
-\dfrac{\Delta x}{\rho} & \dfrac{\Delta y}{\rho}\\[8pt]
--\dfrac{\Delta y}{q} & \dfrac{\Delta x}{q}
+\frac{\Delta x}{\rho} & \frac{\Delta y}{\rho}\\
+-\frac{\Delta y}{q} & \frac{\Delta x}{q}
 \end{bmatrix}.
 $$
 
@@ -342,8 +342,8 @@ G_s
 \frac{\partial g}{\partial \mathbf{s}}
 =
 \begin{bmatrix}
--\dfrac{\Delta x}{\rho} & -\dfrac{\Delta y}{\rho} & 0\\[8pt]
-\dfrac{\Delta y}{q} & -\dfrac{\Delta x}{q} & -1
+-\frac{\Delta x}{\rho} & -\frac{\Delta y}{\rho} & 0\\
+\frac{\Delta y}{q} & -\frac{\Delta x}{q} & -1
 \end{bmatrix}.
 $$
 
@@ -604,7 +604,7 @@ The measurement covariance is block diagonal:
 $$
 Q_{\mathrm{block}}
 =
-\operatorname{blockdiag}
+\mathrm{blockdiag}
 \left(Q_1,Q_2,\ldots,Q_{M_z}\right).
 $$
 
@@ -898,7 +898,7 @@ $$
 \begin{bmatrix}
 x^{[m]}-\hat{x}\\
 y^{[m]}-\hat{y}\\
-\operatorname{wrap}\left(\theta^{[m]}-\hat{\theta}\right)
+\mathrm{wrap}\left(\theta^{[m]}-\hat{\theta}\right)
 \end{bmatrix}.
 $$
 

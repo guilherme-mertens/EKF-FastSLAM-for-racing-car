@@ -62,10 +62,10 @@ Use `atan2(y,x)` in implementation.
 
 $$
 \begin{aligned}
-\alpha_{FL} &= \delta - \operatorname{atan2}\left(v_y+l_f r,\ v_x-\frac{b}{2}r\right),\\
-\alpha_{FR} &= \delta - \operatorname{atan2}\left(v_y+l_f r,\ v_x+\frac{b}{2}r\right),\\
-\alpha_{RL} &= -\operatorname{atan2}\left(v_y-l_r r,\ v_x-\frac{b}{2}r\right),\\
-\alpha_{RR} &= -\operatorname{atan2}\left(v_y-l_r r,\ v_x+\frac{b}{2}r\right).
+\alpha_{FL} &= \delta - \mathrm{atan2}\left(v_y+l_f r,\ v_x-\frac{b}{2}r\right),\\
+\alpha_{FR} &= \delta - \mathrm{atan2}\left(v_y+l_f r,\ v_x+\frac{b}{2}r\right),\\
+\alpha_{RL} &= -\mathrm{atan2}\left(v_y-l_r r,\ v_x-\frac{b}{2}r\right),\\
+\alpha_{RR} &= -\mathrm{atan2}\left(v_y-l_r r,\ v_x+\frac{b}{2}r\right).
 \end{aligned}
 $$
 
@@ -562,7 +562,7 @@ If all four wheel encoders are stacked in one update, use these four rows to bui
 The slip-ratio dynamics and encoder equations depend on longitudinal contact speed. At very low speed, use a regularized denominator such as
 
 $$
-v_{wx,i,\epsilon}=\operatorname{sign}(v_{wx,i})\max\left(|v_{wx,i}|,\epsilon\right),
+v_{wx,i,\epsilon}=\mathrm{sign}(v_{wx,i})\max\left(|v_{wx,i}|,\epsilon\right),
 $$
 
 or disable slip-ratio propagation below a chosen speed threshold.
