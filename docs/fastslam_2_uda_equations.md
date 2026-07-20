@@ -14,12 +14,12 @@ The implementation combines three main ideas:
 
 The robot pose is
 
-$$
+```math
 \mathbf{s}=
 \begin{bmatrix}
 x & y & \theta
 \end{bmatrix}^T,
-$$
+```
 
 where:
 
@@ -31,18 +31,18 @@ where:
 
 The motion input is the body-frame velocity estimate
 
-$$
+```math
 \mathbf{u}=
 \begin{bmatrix}
 v_x & v_y & \omega_z
 \end{bmatrix}^T,
-$$
+```
 
 where $v_x$ and $v_y$ are the longitudinal and lateral velocities in the robot frame, and $\omega_z$ is the yaw rate.
 
 The $m$-th particle contains
 
-$$
+```math
 \mathcal{S}^{[m]}=
 (
 \mathbf{s}^{[m]},
@@ -50,7 +50,7 @@ P_s^{[m]},
 w^{[m]},
 \{\boldsymbol{\mu}^{[m]}_n,\Sigma^{[m]}_n\}_{n=1}^{N}
 ).
-$$
+```
 
 Here:
 
@@ -64,12 +64,12 @@ Here:
 
 Each landmark state is two-dimensional:
 
-$$
+```math
 \boldsymbol{\theta}_n=
 \begin{bmatrix}
 \theta_{n,x} & \theta_{n,y}
 \end{bmatrix}^T.
-$$
+```
 
 A landmark slot may exist in the global arrays while still being unseen by some particles. The Boolean array `particles_landmarks_seen` records this separately for every particle and every landmark ID.
 
@@ -79,13 +79,13 @@ A landmark slot may exist in the global arrays while still being unseen by some 
 
 FastSLAM uses the following factorization:
 
-$$
+```math
 p(\Theta,\mathbf{s}^{t}\mid \mathbf{z}^{t},\mathbf{u}^{t},\mathbf{n}^{t})
 =
 p(\mathbf{s}^{t}\mid \mathbf{z}^{t},\mathbf{u}^{t},\mathbf{n}^{t})
 \prod_{n=1}^{N}
 p(\boldsymbol{\theta}_n\mid \mathbf{s}^{t},\mathbf{z}^{t},\mathbf{u}^{t},\mathbf{n}^{t}).
-$$
+```
 
 The key idea is that landmark estimates become conditionally independent when the robot path is known. FastSLAM does not know the exact path, so it represents several possible paths with particles. Once a path is fixed inside one particle, that particle can estimate each landmark with its own small $2\times2$ EKF instead of maintaining one very large joint covariance matrix.
 
@@ -97,12 +97,12 @@ This gives each particle its own pose hypothesis, map, data associations, and hi
 
 In this project, the vehicle EKF runs at a much higher frequency than the landmark sensor. The vehicle EKF provides the body-frame velocity input
 
-$$
+```math
 \mathbf{u}_k=
 \begin{bmatrix}
 v_{x,k} & v_{y,k} & \omega_{z,k}
 \end{bmatrix}^T
-$$
+```
 
 at every high-rate time step. Landmark observations arrive much less frequently.
 
@@ -159,7 +159,7 @@ The missed-detection calculation must only be applied when an actual landmark se
 
 For a sample time $\Delta t$, the body-frame velocity is rotated into the global frame using the current heading:
 
-$$
+```math
 \begin{aligned}
 \hat{x}_k &= x_{k-1}
 +\left(v_{x,k}\cos\theta_{k-1}-v_{y,k}\sin\theta_{k-1}\right)\Delta t,\\
@@ -167,25 +167,25 @@ $$
 +\left(v_{x,k}\sin\theta_{k-1}+v_{y,k}\cos\theta_{k-1}\right)\Delta t,\\
 \hat{\theta}_k &= \theta_{k-1}+\omega_{z,k}\Delta t.
 \end{aligned}
-$$
+```
 
 The predicted heading is wrapped to the interval
 
-$$
+```math
 [-\pi,\pi).
-$$
+```
 
 In vector form,
 
-$$
+```math
 \hat{\mathbf{s}}_k=f\left(\mathbf{s}_{k-1},\mathbf{u}_k,\Delta t\right).
-$$
+```
 
 ### 4.1 Motion Jacobian with respect to the pose
 
 The Jacobian used in the code is
 
-$$
+```math
 F_k=
 \frac{\partial f}{\partial \mathbf{s}}
 =
@@ -194,37 +194,37 @@ F_k=
 0 & 1 & \left(v_x\cos\theta-v_y\sin\theta\right)\Delta t\\
 0 & 0 & 1
 \end{bmatrix}.
-$$
+```
 
 ### 4.2 Motion-noise mapping
 
 The input noise is modeled in body-frame velocity coordinates. Its covariance is
 
-$$
+```math
 V_u=
 \mathrm{diag}\left(
 \sigma_{v_x}^2,
 \sigma_{v_y}^2,
 \sigma_{\omega_z}^2
 \right).
-$$
+```
 
 The matrix that maps this input noise into pose coordinates is
 
-$$
+```math
 L_k=
 \begin{bmatrix}
 \cos\theta\,\Delta t & -\sin\theta\,\Delta t & 0\\
 \sin\theta\,\Delta t & \cos\theta\,\Delta t & 0\\
 0 & 0 & \Delta t
 \end{bmatrix}.
-$$
+```
 
 Therefore, the pose covariance is propagated as
 
-$$
+```math
 P_{s,k}^{-}=F_kP_{s,k-1}^{+}F_k^T+L_kV_uL_k^T.
-$$
+```
 
 During high-rate motion-only updates, this covariance continues to grow while the deterministic pose mean is propagated. At the next landmark frame, $P_{s,k}^{-}$ is used inside the measurement-informed proposal.
 
@@ -234,13 +234,13 @@ During high-rate motion-only updates, this covariance continues to grow while th
 
 Each landmark observation contains range and bearing:
 
-$$
+```math
 \mathbf{z}=
 \begin{bmatrix}
 r\\
 \phi
 \end{bmatrix}.
-$$
+```
 
 The code accepts either
 
@@ -258,54 +258,54 @@ Any external ID is ignored because this implementation performs unknown data ass
 
 For a particle pose
 
-$$
+```math
 \mathbf{s}=
 \begin{bmatrix}
 x & y & \theta
 \end{bmatrix}^T
-$$
+```
 
 and landmark position
 
-$$
+```math
 \boldsymbol{\mu}_n=
 \begin{bmatrix}
 \mu_{n,x} & \mu_{n,y}
 \end{bmatrix}^T,
-$$
+```
 
 define
 
-$$
+```math
 \begin{aligned}
 \Delta x &= \mu_{n,x}-x,\\
 \Delta y &= \mu_{n,y}-y,\\
 q &= \Delta x^2+\Delta y^2,\\
 \rho &= \sqrt{q}.
 \end{aligned}
-$$
+```
 
 The predicted observation is
 
-$$
+```math
 \hat{\mathbf{z}}=
 \begin{bmatrix}
 \rho\\
 \mathrm{atan2}(\Delta y,\Delta x)-\theta
 \end{bmatrix}.
-$$
+```
 
 The bearing is always angle-normalized after subtraction.
 
 The measurement-noise covariance is
 
-$$
+```math
 R_z=
 \begin{bmatrix}
 \sigma_r^2 & 0\\
 0 & \sigma_\phi^2
 \end{bmatrix}.
-$$
+```
 
 In the code this matrix is named `Qt`.
 
@@ -319,7 +319,7 @@ FastSLAM 2.0 needs the measurement derivative with respect to both the landmark 
 
 The derivative of the range-bearing measurement with respect to the landmark position is
 
-$$
+```math
 G_\theta
 =
 \frac{\partial g}{\partial \boldsymbol{\theta}_n}
@@ -328,7 +328,7 @@ G_\theta
 \frac{\Delta x}{\rho} & \frac{\Delta y}{\rho}\\
 -\frac{\Delta y}{q} & \frac{\Delta x}{q}
 \end{bmatrix}.
-$$
+```
 
 This matrix is called `H` in the landmark EKF parts of the code and `G_theta` in the pose-proposal section.
 
@@ -336,7 +336,7 @@ This matrix is called `H` in the landmark EKF parts of the code and `G_theta` in
 
 The derivative with respect to the pose is
 
-$$
+```math
 G_s
 =
 \frac{\partial g}{\partial \mathbf{s}}
@@ -345,7 +345,7 @@ G_s
 -\frac{\Delta x}{\rho} & -\frac{\Delta y}{\rho} & 0\\
 \frac{\Delta y}{q} & -\frac{\Delta x}{q} & -1
 \end{bmatrix}.
-$$
+```
 
 The first two columns are the negative of the landmark Jacobian columns because moving the robot and moving the landmark in the same direction have opposite effects on the relative displacement.
 
@@ -361,9 +361,9 @@ A major advantage of FastSLAM is that every particle can make its own associatio
 
 Before association, the code calculates the deterministic motion prediction
 
-$$
+```math
 \hat{\mathbf{s}}^{[m]}_k=f\left(\mathbf{s}^{[m]}_{k-1},\mathbf{u}_k,\Delta t\right).
-$$
+```
 
 Association is performed at this predicted pose, before the final FastSLAM 2.0 pose is sampled.
 
@@ -371,32 +371,32 @@ Association is performed at this predicted pose, before the final FastSLAM 2.0 p
 
 For each existing landmark $n$, particle $m$ predicts
 
-$$
+```math
 \hat{\mathbf{z}}_{n}^{[m]}
 =g\left(\hat{\mathbf{s}}^{[m]}_k,\boldsymbol{\mu}^{[m]}_n\right).
-$$
+```
 
 The innovation is
 
-$$
+```math
 \boldsymbol{\nu}_{n}^{[m]}
 =
 \mathbf{z}_k-
 \hat{\mathbf{z}}_{n}^{[m]}.
-$$
+```
 
 The bearing component of $\boldsymbol{\nu}$ is angle-normalized.
 
 The association covariance is
 
-$$
+```math
 S_{n}^{[m]}
 =
 G_{\theta,n}^{[m]}
 \Sigma_{n}^{[m]}
 G_{\theta,n}^{[m]T}
 +R_z.
-$$
+```
 
 The current association step treats the predicted pose as fixed. Therefore, pose covariance is not added to this gate covariance.
 
@@ -404,36 +404,36 @@ The current association step treats the predicted pose as fixed. Therefore, pose
 
 The squared Mahalanobis distance is
 
-$$
+```math
 d_{n}^{2,[m]}
 =
 \boldsymbol{\nu}_{n}^{[m]T}
 S_{n}^{[m]-1}
 \boldsymbol{\nu}_{n}^{[m]}.
-$$
+```
 
 For each particle, the implementation chooses the seen landmark with the smallest distance:
 
-$$
+```math
 \hat{n}^{[m]}
 =
 \arg\min_n d_{n}^{2,[m]}.
-$$
+```
 
 The match is accepted when
 
-$$
+```math
 d_{\hat{n}^{[m]}}^{2,[m]}
 \leq \gamma,
-$$
+```
 
 where $\gamma$ is `mahalanobis_gate`.
 
 With the default value
 
-$$
+```math
 \gamma=9,
-$$
+```
 
 the gate is similar to a three-standard-deviation region for a Gaussian residual, although the exact probability depends on the two-dimensional chi-square distribution.
 
@@ -449,18 +449,18 @@ The implementation minimizes Mahalanobis distance only. It does not include the 
 
 A motion-only proposal would sample
 
-$$
+```math
 \mathbf{s}_k^{[m]}
 \sim
 p\left(\mathbf{s}_k\mid
 \mathbf{s}_{k-1}^{[m]},\mathbf{u}_k\right).
-$$
+```
 
 This can waste particles when motion uncertainty is large and the landmark sensor is accurate. Many sampled poses may strongly disagree with the measurements and later receive almost zero weight.
 
 FastSLAM 2.0 instead approximates
 
-$$
+```math
 \mathbf{s}_k^{[m]}
 \sim
 p\left(
@@ -471,7 +471,7 @@ p\left(
 \mathbf{z}_k,
 \mathbf{n}_k^{[m]}
 \right).
-$$
+```
 
 The current measurements influence the pose before it is sampled.
 
@@ -479,31 +479,31 @@ The current measurements influence the pose before it is sampled.
 
 For associated observation $j$, define
 
-$$
+```math
 Q_j^{[m]}
 =
 G_{\theta,j}^{[m]}
 \Sigma_{n_j}^{[m]}
 G_{\theta,j}^{[m]T}
 +R_z.
-$$
+```
 
 This covariance includes both landmark uncertainty and sensor noise.
 
 The innovation evaluated at the motion prediction is
 
-$$
+```math
 \boldsymbol{\nu}_j^{[m]}
 =
 \mathbf{z}_j-
 \hat{\mathbf{z}}_j^{[m]}.
-$$
+```
 
 ### 8.3 Combining several landmarks in one proposal
 
 The implementation uses all valid associated observations in the same proposal. In information form, the proposal information matrix is
 
-$$
+```math
 \Lambda_s^{[m]}
 =
 P_s^{[m]-1}
@@ -512,50 +512,50 @@ P_s^{[m]-1}
 G_{s,j}^{[m]T}
 Q_j^{[m]-1}
 G_{s,j}^{[m]},
-$$
+```
 
 where $\mathcal{V}^{[m]}$ is the set of observations that refer to landmarks already initialized in particle $m$.
 
 The proposal covariance is
 
-$$
+```math
 \Sigma_s^{[m]}
 =
 \Lambda_s^{[m]-1}.
-$$
+```
 
 The information-vector correction is
 
-$$
+```math
 \mathbf{b}_s^{[m]}
 =
 \sum_{j\in\mathcal{V}^{[m]}}
 G_{s,j}^{[m]T}
 Q_j^{[m]-1}
 \boldsymbol{\nu}_j^{[m]}.
-$$
+```
 
 The proposal mean is
 
-$$
+```math
 \boldsymbol{\mu}_s^{[m]}
 =
 \hat{\mathbf{s}}_k^{[m]}
 +
 \Sigma_s^{[m]}
 \mathbf{b}_s^{[m]}.
-$$
+```
 
 Finally, the new pose is sampled as
 
-$$
+```math
 \mathbf{s}_k^{[m]}
 \sim
 \mathcal{N}\left(
 \boldsymbol{\mu}_s^{[m]},
 \Sigma_s^{[m]}
 \right).
-$$
+```
 
 This equation shows the main idea of FastSLAM 2.0. The motion prediction gives the prior pose, and the landmark innovations pull the proposal toward poses that better explain the current sensor frame.
 
@@ -567,9 +567,9 @@ For this reason, if an associated ID is new or invalid for a particle, the imple
 
 The code then adds a fixed log penalty
 
-$$
+```math
 \log\left(10^{-4}\right)
-$$
+```
 
 for every observation that cannot use an existing landmark in the proposal. This is an implementation-specific heuristic for the probability of creating a new feature. It is not one of the standard FastSLAM 2.0 equations from the paper.
 
@@ -581,7 +581,7 @@ Even after sampling from the improved proposal, particles still need weights bec
 
 For all observations in a sensor frame, the implementation stacks the pose Jacobians and innovations:
 
-$$
+```math
 G=
 \begin{bmatrix}
 G_{s,1}\\
@@ -597,28 +597,28 @@ G_{s,M_z}
 \vdots\\
 \boldsymbol{\nu}_{M_z}
 \end{bmatrix}.
-$$
+```
 
 The measurement covariance is block diagonal:
 
-$$
+```math
 Q_{\mathrm{block}}
 =
 \mathrm{blockdiag}
 \left(Q_1,Q_2,\ldots,Q_{M_z}\right).
-$$
+```
 
 The stacked innovation covariance is
 
-$$
+```math
 C
 =
 GP_sG^T+Q_{\mathrm{block}}.
-$$
+```
 
 The proposal log weight is the multivariate Gaussian log density
 
-$$
+```math
 \log \widetilde{w}^{[m]}
 =
 -\frac{1}{2}
@@ -627,13 +627,13 @@ $$
 +\log|C|
 +D\log(2\pi)
 \right],
-$$
+```
 
 where
 
-$$
+```math
 D=2M_z
-$$
+```
 
 is the total number of stacked range and bearing components.
 
@@ -649,33 +649,33 @@ When an observation is not associated with an existing landmark, its global posi
 
 For particle pose
 
-$$
+```math
 \mathbf{s}^{[m]}=
 \begin{bmatrix}
 x^{[m]} & y^{[m]} & \theta^{[m]}
 \end{bmatrix}^T
-$$
+```
 
 and observation $(r,\phi)$, the landmark mean is
 
-$$
+```math
 \boldsymbol{\mu}_n^{[m]}
 =
 \begin{bmatrix}
 x^{[m]}+r\cos\left(\theta^{[m]}+\phi\right)\\
 y^{[m]}+r\sin\left(\theta^{[m]}+\phi\right)
 \end{bmatrix}.
-$$
+```
 
 The initial covariance is obtained by transforming measurement uncertainty into Cartesian landmark coordinates. The implementation uses the inverse of the landmark measurement Jacobian:
 
-$$
+```math
 \Sigma_n^{[m]}
 =
 G_\theta^{-1}
 R_z
 G_\theta^{-T}.
-$$
+```
 
 This is valid when $G_\theta$ is invertible. The robot pose is treated as fixed inside the particle, which is consistent with the Rao-Blackwellized FastSLAM representation. Pose uncertainty is represented across particles and by the pose proposal, not inside each individual landmark covariance.
 
@@ -687,70 +687,70 @@ Once the pose has been sampled, each observation associated with an already-seen
 
 The predicted measurement is
 
-$$
+```math
 \hat{\mathbf{z}}
 =g\left(\mathbf{s}^{[m]},\boldsymbol{\mu}_n^{[m]-}\right).
-$$
+```
 
 The innovation is
 
-$$
+```math
 \boldsymbol{\nu}
 =
 \mathbf{z}-\hat{\mathbf{z}},
-$$
+```
 
 with the bearing component angle-normalized.
 
 The innovation covariance is
 
-$$
+```math
 S
 =
 G_\theta
 \Sigma_n^{[m]-}
 G_\theta^T
 +R_z.
-$$
+```
 
 The Kalman gain is
 
-$$
+```math
 K
 =
 \Sigma_n^{[m]-}
 G_\theta^T
 S^{-1}.
-$$
+```
 
 The landmark mean is corrected by
 
-$$
+```math
 \boldsymbol{\mu}_n^{[m]+}
 =
 \boldsymbol{\mu}_n^{[m]-}
 +K\boldsymbol{\nu}.
-$$
+```
 
 The covariance is corrected by
 
-$$
+```math
 \Sigma_n^{[m]+}
 =
 \left(I-KG_\theta\right)
 \Sigma_n^{[m]-}.
-$$
+```
 
 Only the observed landmark is updated. All other landmark EKFs in that particle remain unchanged.
 
 The implementation can optionally add a small covariance inflation after the update:
 
-$$
+```math
 \Sigma_n^{[m]+}
 \leftarrow
 \Sigma_n^{[m]+}
 +\lambda I,
-$$
+```
 
 where $\lambda$ is `landmark_covariance_inflation`.
 
@@ -769,20 +769,20 @@ For each particle, the code first identifies landmarks that:
 
 Let $N_{\mathrm{miss}}^{[m]}$ be the number of such landmarks. The log-weight contribution is
 
-$$
+```math
 \Delta\log w_{\mathrm{miss}}^{[m]}
 =
 N_{\mathrm{miss}}^{[m]}
 \log p_{\mathrm{miss}},
-$$
+```
 
 where $p_{\mathrm{miss}}$ is `missed_detection_prob`.
 
 Because
 
-$$
+```math
 0<p_{\mathrm{miss}}<1,
-$$
+```
 
 its logarithm is negative. A particle that expects many missing landmarks receives a stronger penalty.
 
@@ -796,7 +796,7 @@ The official FastSLAM 2.0 paper describes a fuller feature-existence filter base
 
 The implementation stores weights in logarithmic form. For particle $m$,
 
-$$
+```math
 \log w_k^{[m]}
 =
 \log w_{k-1}^{[m]}
@@ -804,13 +804,13 @@ $$
 \log \widetilde{w}_{\mathrm{proposal}}^{[m]}
 +
 \Delta\log w_{\mathrm{miss}}^{[m]}.
-$$
+```
 
 Using log weights prevents very small probabilities from underflowing to zero.
 
 The normalized log weights are computed with the log-sum-exp idea:
 
-$$
+```math
 \log \bar{w}^{[m]}
 =
 \log w^{[m]}
@@ -818,7 +818,7 @@ $$
 \log\left(
 \sum_j e^{\log w^{[j]}}
 \right).
-$$
+```
 
 The implementation subtracts the largest log weight before exponentiation for numerical stability.
 
@@ -828,44 +828,44 @@ The implementation subtracts the largest log weight before exponentiation for nu
 
 After normalization, the ordinary weights are
 
-$$
+```math
 \bar{w}^{[m]}=e^{\log \bar{w}^{[m]}}.
-$$
+```
 
 The effective number of particles is
 
-$$
+```math
 N_{\mathrm{eff}}
 =
 \frac{1}{
 \sum_{m=1}^{M}
 \left(\bar{w}^{[m]}\right)^2
 }.
-$$
+```
 
 If all particles have equal weight, then
 
-$$
+```math
 N_{\mathrm{eff}}\approx M.
-$$
+```
 
 If only a few particles carry most of the probability, then $N_{\mathrm{eff}}$ becomes small.
 
 Resampling is triggered when
 
-$$
+```math
 N_{\mathrm{eff}}
 <
 \eta_{\mathrm{resample}}M,
-$$
+```
 
 where `resample_neff_fraction` is $\eta_{\mathrm{resample}}$.
 
 The code performs categorical resampling with replacement. It also copies the current best particle into index zero, which provides a simple form of elitism. After resampling, all log weights are reset to
 
-$$
+```math
 -\log M.
-$$
+```
 
 ---
 
@@ -875,24 +875,24 @@ The reported robot pose is the pose of the highest-weight particle, not the weig
 
 If the best particle index is $m^*$, then
 
-$$
+```math
 \hat{\mathbf{s}}=\mathbf{s}^{[m^*]}.
-$$
+```
 
 The reported pose covariance is calculated from the weighted spread of all particles around the best-particle pose:
 
-$$
+```math
 P_{\mathrm{reported}}
 =
 \sum_{m=1}^{M}
 \bar{w}^{[m]}
 \Delta\mathbf{s}^{[m]}
 \Delta\mathbf{s}^{[m]T},
-$$
+```
 
 where
 
-$$
+```math
 \Delta\mathbf{s}^{[m]}
 =
 \begin{bmatrix}
@@ -900,7 +900,7 @@ x^{[m]}-\hat{x}\\
 y^{[m]}-\hat{y}\\
 \mathrm{wrap}\left(\theta^{[m]}-\hat{\theta}\right)
 \end{bmatrix}.
-$$
+```
 
 The returned map is also taken from the best particle. Only landmark IDs marked as seen in that particle are included.
 
